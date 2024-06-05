@@ -4,12 +4,15 @@ const countriesJSON = require("./countries.json")
 
 
 
-function Modal({points, visibility, questions}){
+
+function Modal({points, visibility, questions, EndGame}){
   return(
     <div style={{visibility: visibility, position: "fixed", width: "100vw", height: "100vh", alignItems: "center", justifyContent: "center", display: "flex", backgroundColor: "rgba(0, 0, 0, 0.2)"}} >
-      <div style={{height: 300, width: 400, backgroundColor: "darkslategray", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 20}} >
+      <div style={{height: 300, width: 400, backgroundColor: "darkslategray", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 20, flexDirection: "column"}} >
       Oyun bitti. {questions - 2} soruda {points / 10} doğru cevap verdin
-      </div>  
+      <button onClick={()=>EndGame()} >Sıralamayı gör</button>  
+      </div>
+      
     </div>
   )
 }
@@ -23,14 +26,47 @@ function Video({visibility}){
 }
 
 function App() {
-
+  
+  const [loginVisibility, setLoginVisibility] = useState("visible")
+  const [endVisibility, setEndVisibility] = useState("hidden")
   const [videoVisibility, setVideoVisibility] = useState("hidden")
+  const [username, setUsername] = useState("Guest");
+  
+  const [points, setPoints] = useState(0)
+
+  const [leaderboard, setLeaderboard] = useState([])
+
+  function LeaderBoard(){
+    return(
+      <div>
+        {leaderboard.map((element)=>{
+          return(
+            <div key={element.key}>
+              <h1>{element.name}{ element.points}</h1>
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
+
+
+  function EndGame(){
+
+    setEndVisibility("visible");
+    setLeaderboard([...leaderboard, {"name": username, "points": points, "key": leaderboard.length} ])
+    LeaderBoard()
+
+  }
+
 
   function Header({points, color, oldAnswer}){
     return (
       <div style={{display: "flex", width: "100vw", backgroundColor: "darkslategray", color: "white", flexDirection: "row", marginBottom: 8, justifyContent: "center", gap: 50, alignItems: "center"}} >
-        <button onClick={()=>videoVisibility == "hidden" ? setVideoVisibility("visible") : setVideoVisibility("hidden")} >Video</button>
+        <button onClick={()=>videoVisibility === "hidden" ? setVideoVisibility("visible") : setVideoVisibility("hidden")} >Video</button>
         <h1>Bayrak Tahmin</h1>
+        <h1>{username}</h1>
         <h1 style={{color: [color]}} >Puan: {points}</h1>
         <h4>Doğru cevap şuydu: {oldAnswer[0]}</h4>
         <img src={require("./flags/" + oldAnswer[1].toLowerCase() + ".svg")} height={60} />
@@ -55,10 +91,28 @@ function App() {
   const [shuffledOptions, setShuffledOptions] = useState(["","","",""]);
   const [correctAnswer, setCorrectAnswer] = useState(["","no_image"])
   const [oldAnswer, setOldAnswer] = useState(["","no_image"])
-  const [points, setPoints] = useState(0)
   const [color, setColor] = useState("white")
   const [questions, setQuestions] = useState(1)
   const [modalVisibility, setModalVisibility] = useState("hidden")
+
+  function EndScreen(){
+    return(
+      <div style={{visibility: endVisibility, display: "flex", width: "100vw", height: "100vh", backgroundColor: "#282c34", position: "fixed", zIndex: 999}} >
+        <LeaderBoard/>
+        <button onClick={()=>{
+          setEndVisibility("hidden")
+          setUsername("Guest")
+          setPoints(0)
+          
+          setLoginVisibility("visible")
+          setModalVisibility("hidden")
+          setColor("white")
+          newQuestion()
+          setQuestions(1)
+        }} >Baştan başla</button>
+      </div>
+    )
+  }
 
   function newQuestion(){
     let randomIndex = Math.round(Math.random() * 250)
@@ -86,9 +140,16 @@ function App() {
   }
   function optionClicked(opt){
     console.log(opt, correctAnswer[0])
-    if (questions === 51){
+    if (questions === 6 && opt === correctAnswer[0]){
+      setPoints(points + 10)
       setQuestions(1)
       setModalVisibility("visible")
+      
+    }
+    else if (questions === 6 && opt !== correctAnswer[0]){
+      setQuestions(1)
+      setModalVisibility("visible")
+      
     }
     else if (opt === correctAnswer[0]) {
       setPoints(points + 10)
@@ -108,8 +169,18 @@ function App() {
 
   return (
     <div className="App">
+
+      <div style={{visibility: loginVisibility, backgroundColor: "#282c34",position: "fixed",zIndex: 9999, display: "flex", width: "100vw", height: "100vh", alignItems: "center", justifyContent: "center"}} >
+        <LeaderBoard/>
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}} >
+        <h1>İsminiz:</h1>
+        <input style={{marginLeft: "10px"}} type='text' value={username} onChange={(e)=>setUsername(e.target.value)}/>
+        </div>
+        <button style={{marginLeft: "10px"}} type='submit' onClick={()=>setLoginVisibility("hidden")} >Play</button>
+      </div>
+      <EndScreen/>
       <Video visibility={videoVisibility} />
-      <Modal points={points} visibility={modalVisibility} questions={questions} />
+      <Modal points={points} visibility={modalVisibility} questions={questions} EndGame={EndGame}/>
       <Header points={points} color={color} oldAnswer={oldAnswer}/>
       <img src={require("./flags/" + correctAnswer[1].toLowerCase() + ".svg")} height={300} alt='flag'/>
       <div style={{alignItems: "center", height: "%100", width: "%100", display: "flex", flexDirection: "column"}} >
