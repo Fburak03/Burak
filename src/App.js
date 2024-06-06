@@ -37,12 +37,14 @@ function App() {
   const [leaderboard, setLeaderboard] = useState([])
 
   function LeaderBoard(){
+    console.log(leaderboard.sort((a,b)=>b["points"]-a["points"]))
     return(
       <div>
+        Leaderboard
         {leaderboard.map((element)=>{
           return(
             <div key={element.key}>
-              <h1>{element.name}{ element.points}</h1>
+              <h1>Kullanıcı: {element.name} | Puan: { element.points}</h1>
             </div>
           )
         })}
@@ -55,7 +57,7 @@ function App() {
   function EndGame(){
 
     setEndVisibility("visible");
-    setLeaderboard([...leaderboard, {"name": username, "points": points, "key": leaderboard.length} ])
+    setLeaderboard([...leaderboard, {"name": username, "points": points, "key": leaderboard.length} ].sort((a,b)=>a["points"]-b["points"]))
     LeaderBoard()
 
   }
@@ -97,9 +99,10 @@ function App() {
 
   function EndScreen(){
     return(
-      <div style={{visibility: endVisibility, display: "flex", width: "100vw", height: "100vh", backgroundColor: "#282c34", position: "fixed", zIndex: 999}} >
+      <div style={{alignItems: "center" ,flexDirection:"column" ,visibility: endVisibility, display: "flex", width: "100vw", height: "100vh", backgroundColor: "#282c34", position: "fixed", zIndex: 999}} >
         <LeaderBoard/>
-        <button onClick={()=>{
+
+        <button style={{width: "300px", height: "85px"}}  onClick={()=>{
           setEndVisibility("hidden")
           setUsername("Guest")
           setPoints(0)
@@ -109,7 +112,7 @@ function App() {
           setColor("white")
           newQuestion()
           setQuestions(1)
-        }} >Baştan başla</button>
+        }} >Bir daha oyna</button>
       </div>
     )
   }
@@ -140,13 +143,13 @@ function App() {
   }
   function optionClicked(opt){
     console.log(opt, correctAnswer[0])
-    if (questions === 6 && opt === correctAnswer[0]){
+    if (questions === 51 && opt === correctAnswer[0]){
       setPoints(points + 10)
       setQuestions(1)
       setModalVisibility("visible")
       
     }
-    else if (questions === 6 && opt !== correctAnswer[0]){
+    else if (questions === 51 && opt !== correctAnswer[0]){
       setQuestions(1)
       setModalVisibility("visible")
       
@@ -171,7 +174,9 @@ function App() {
     <div className="App">
 
       <div style={{visibility: loginVisibility, backgroundColor: "#282c34",position: "fixed",zIndex: 9999, display: "flex", width: "100vw", height: "100vh", alignItems: "center", justifyContent: "center"}} >
-        <LeaderBoard/>
+      <div style={{marginRight: "80px", display: "flex"}} >
+          <LeaderBoard/>
+        </div>
         <div style={{display: "flex", alignItems: "center", justifyContent: "center"}} >
         <h1>İsminiz:</h1>
         <input style={{marginLeft: "10px"}} type='text' value={username} onChange={(e)=>setUsername(e.target.value)}/>
